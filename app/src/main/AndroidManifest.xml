@@ -64,6 +64,9 @@
         <activity
             android:name=".ChecksActivity"
             android:excludeFromRecents="true" />
+        <activity
+            android:name=".PracticeActivity"
+            android:excludeFromRecents="true" />
 
         <receiver
             android:name=".ChecksReceiver"

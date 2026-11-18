@@ -43,6 +43,9 @@ class LogicTest {
         assertEquals("1h", Fmt.dur(60 * 60_000L))
         assertEquals("2h 5m", Fmt.dur(125 * 60_000L))
         assertEquals("0m", Fmt.dur(-5000))
+        assertEquals("0:00", Fmt.clock(999))
+        assertEquals("1:07", Fmt.clock(67_400))
+        assertEquals("12:00", Fmt.clock(720_000))
     }
 
     // Tiny evaluator for "a * b + c", "a * b - c", "a * b", "(a + b) * c".

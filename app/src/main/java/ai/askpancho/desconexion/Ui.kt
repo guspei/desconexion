@@ -9,6 +9,12 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.StrikethroughSpan
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.WindowInsets
 import android.widget.LinearLayout
@@ -50,6 +56,32 @@ fun Context.button(s: String, sp: Float = 20f) = label(s, sp, WHITE).apply {
 }
 
 fun Context.column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+/** Digits 1–9, then 0 and ⌫ ('<'). */
+fun Context.keypad(press: (Char) -> Unit) = column().apply {
+    for (line in listOf("123", "456", "789", " 0<")) {
+        val r = LinearLayout(context)
+        for (k in line) {
+            val key = label(if (k == '<') "⌫" else k.toString(), 28f, WHITE).apply { gravity = Gravity.CENTER }
+            if (k != ' ') key.tap {
+                it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                press(k)
+            }
+            r.addView(key, LinearLayout.LayoutParams(0, dp(68), 1f))
+        }
+        addView(r, LinearLayout.LayoutParams(-1, -2))
+    }
+}
+
+/** A wrong answer struck through in red, then the right one. */
+fun miss(typed: CharSequence, answer: String): CharSequence = SpannableStringBuilder(typed).apply {
+    setSpan(StrikethroughSpan(), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    setSpan(ForegroundColorSpan(WARN), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    append("  ").append(answer)
+}
+
+/** How long a miss stays on screen, long enough to read the right answer. */
+const val MISS_MS = 1800L
 
 /** A row with a label on the left and a quieter value on the right. */
 fun Context.row(name: String, value: String, nameColor: Int = WHITE, onTap: (LinearLayout) -> Unit): LinearLayout =

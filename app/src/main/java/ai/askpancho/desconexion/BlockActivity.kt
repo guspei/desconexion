@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
-import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.Space
@@ -77,7 +76,7 @@ class BlockActivity : Activity() {
             setPadding(dp(28), dp(14), dp(28), dp(14))
             tap { extend() }
         }
-        pad = keypad()
+        pad = keypad(::press)
 
         val col = column()
         col.addView(title)
@@ -158,7 +157,6 @@ class BlockActivity : Activity() {
         answer = a.toString()
         typed.clear()
         input.text = ""
-        input.setTextColor(WHITE)
         sub.text = if (rounds > 1) "${solved + 1}/$rounds" else ""
     }
 
@@ -173,8 +171,8 @@ class BlockActivity : Activity() {
             if (++solved >= rounds) success() else next()
         } else {
             busy = true
-            input.setTextColor(WARN)
-            h.postDelayed({ busy = false; next() }, 700)
+            input.text = miss(typed, answer)
+            h.postDelayed({ busy = false; next() }, MISS_MS)
         }
     }
 
@@ -227,20 +225,5 @@ class BlockActivity : Activity() {
     override fun onDestroy() {
         h.removeCallbacksAndMessages(null)
         super.onDestroy()
-    }
-
-    private fun keypad() = column().apply {
-        for (line in listOf("123", "456", "789", " 0<")) {
-            val r = LinearLayout(context)
-            for (k in line) {
-                val key = label(if (k == '<') "⌫" else k.toString(), 28f, WHITE).apply { gravity = Gravity.CENTER }
-                if (k != ' ') key.tap {
-                    it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                    press(k)
-                }
-                r.addView(key, LinearLayout.LayoutParams(0, dp(68), 1f))
-            }
-            addView(r, LinearLayout.LayoutParams(-1, -2))
-        }
     }
 }

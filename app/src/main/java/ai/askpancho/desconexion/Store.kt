@@ -148,4 +148,9 @@ object Store {
     var mute: Boolean
         get() = sp.getBoolean("mute", true)
         set(v) = sp.edit().putBoolean("mute", v).apply()
+
+    /** Fastest round of sums with none wrong, in ms; 0 until there is one. */
+    var best: Long
+        get() = sp.getLong("best", 0L)
+        set(v) = sp.edit().putLong("best", v).apply()
 }
