@@ -153,4 +153,13 @@ object Store {
     var best: Long
         get() = sp.getLong("best", 0L)
         set(v) = sp.edit().putLong("best", v).apply()
+
+    /** Sums answered right in a row, on any screen; a miss starts it again. */
+    var streak: Int
+        get() = sp.getInt("streak", 0)
+        set(v) = sp.edit().putInt("streak", v).apply()
+
+    fun scored(right: Boolean) {
+        streak = if (right) streak + 1 else 0
+    }
 }

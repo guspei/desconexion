@@ -63,6 +63,7 @@ class BlockActivity : Activity() {
     private lateinit var problem: TextView
     private lateinit var input: TextView
     private lateinit var more: TextView
+    private lateinit var streak: TextView
     private lateinit var pad: LinearLayout
 
     override fun onCreate(b: Bundle?) {
@@ -77,9 +78,10 @@ class BlockActivity : Activity() {
             tap { extend() }
         }
         pad = keypad(::press)
+        streak = streakLabel()
 
         val col = column()
-        col.addView(title)
+        col.addView(top(title, streak))
         col.addView(sub)
         col.addView(Space(this), LinearLayout.LayoutParams(-1, 0, 1f))
         col.addView(problem, LinearLayout.LayoutParams(-1, -2))
@@ -167,7 +169,10 @@ class BlockActivity : Activity() {
         } else typed.append(k)
         input.text = typed
         if (typed.length < answer.length) return
-        if (typed.toString() == answer) {
+        val right = typed.toString() == answer
+        Store.scored(right)
+        streak.text = Store.streak.toString()
+        if (right) {
             if (++solved >= rounds) success() else next()
         } else {
             busy = true

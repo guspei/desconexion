@@ -80,6 +80,21 @@ fun miss(typed: CharSequence, answer: String): CharSequence = SpannableStringBui
     append("  ").append(answer)
 }
 
+/** The streak with a flame, top right of the sum screens. */
+fun Context.streakLabel() = label(Store.streak.toString(), 20f, GRAY).apply {
+    val s = dp(20)
+    setCompoundDrawables(getDrawable(R.drawable.ic_flame)!!.mutate().apply { setTint(GRAY); setBounds(0, 0, s, s) }, null, null, null)
+    compoundDrawablePadding = dp(6)
+    gravity = Gravity.CENTER_VERTICAL
+}
+
+/** A title on the left and the streak on the right. */
+fun Context.top(title: View, streak: View) = LinearLayout(this).apply {
+    gravity = Gravity.CENTER_VERTICAL
+    addView(title, LinearLayout.LayoutParams(0, -2, 1f))
+    addView(streak)
+}
+
 /** How long a miss stays on screen, long enough to read the right answer. */
 const val MISS_MS = 1800L
 

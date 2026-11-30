@@ -32,6 +32,7 @@ class PracticeActivity : Activity() {
     private lateinit var problem: TextView
     private lateinit var input: TextView
     private lateinit var again: TextView
+    private lateinit var streak: TextView
     private lateinit var pad: LinearLayout
 
     private val tick: Runnable = Runnable {
@@ -48,9 +49,10 @@ class PracticeActivity : Activity() {
         input = label("", 36f, WHITE).apply { gravity = Gravity.CENTER; minHeight = dp(64) }
         again = button("otra vez").apply { setOnClickListener { begin() } }
         pad = keypad(::press)
+        streak = streakLabel()
 
         val col = column()
-        col.addView(clock)
+        col.addView(top(clock, streak))
         col.addView(count)
         col.addView(Space(this), LinearLayout.LayoutParams(-1, 0, 1f))
         col.addView(problem, LinearLayout.LayoutParams(-1, -2))
@@ -114,7 +116,10 @@ class PracticeActivity : Activity() {
         } else typed.append(k)
         input.text = typed
         if (typed.length < answer.length) return
-        if (typed.toString() == answer) {
+        val ok = typed.toString() == answer
+        Store.scored(ok)
+        streak.text = Store.streak.toString()
+        if (ok) {
             right++
             advance()
         } else {
