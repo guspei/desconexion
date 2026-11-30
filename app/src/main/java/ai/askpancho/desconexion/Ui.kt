@@ -88,6 +88,9 @@ fun Context.streakLabel() = label(Store.streak.toString(), 20f, GRAY).apply {
     gravity = Gravity.CENTER_VERTICAL
 }
 
+/** How long the streak stays big after an answer. */
+const val POP_MS = 2000L
+
 /** A title on the left and the streak on the right. */
 fun Context.top(title: View, streak: View) = LinearLayout(this).apply {
     gravity = Gravity.CENTER_VERTICAL

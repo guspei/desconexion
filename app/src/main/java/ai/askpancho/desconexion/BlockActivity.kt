@@ -64,6 +64,7 @@ class BlockActivity : Activity() {
     private lateinit var input: TextView
     private lateinit var more: TextView
     private lateinit var streak: TextView
+    private lateinit var big: StreakPop
     private lateinit var pad: LinearLayout
 
     override fun onCreate(b: Bundle?) {
@@ -79,6 +80,7 @@ class BlockActivity : Activity() {
         }
         pad = keypad(::press)
         streak = streakLabel()
+        big = StreakPop(this)
 
         val col = column()
         col.addView(top(title, streak))
@@ -86,6 +88,10 @@ class BlockActivity : Activity() {
         col.addView(Space(this), LinearLayout.LayoutParams(-1, 0, 1f))
         col.addView(problem, LinearLayout.LayoutParams(-1, -2))
         col.addView(input, LinearLayout.LayoutParams(-1, -2))
+        col.addView(big, LinearLayout.LayoutParams(-2, -2).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            topMargin = dp(16)
+        })
         col.addView(more, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
         col.addView(Space(this), LinearLayout.LayoutParams(-1, 0, 1f))
         col.addView(pad, LinearLayout.LayoutParams(-1, -2))
@@ -170,10 +176,14 @@ class BlockActivity : Activity() {
         input.text = typed
         if (typed.length < answer.length) return
         val right = typed.toString() == answer
+        val lost = Store.streak
         Store.scored(right)
         streak.text = Store.streak.toString()
+        big.show(lost, Store.streak)
         if (right) {
-            if (++solved >= rounds) success() else next()
+            if (++solved < rounds) return next()
+            busy = true
+            h.postDelayed({ if (!decided) success() }, POP_MS)
         } else {
             busy = true
             input.text = miss(typed, answer)
